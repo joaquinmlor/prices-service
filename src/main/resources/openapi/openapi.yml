@@ -1,0 +1,117 @@
+openapi: 3.0.3
+info:
+  title: Prices API
+  description: Returns the price list and final price applicable to a product of a brand at a given date.
+  version: 1.0.0
+tags:
+  - name: Prices
+paths:
+  /prices:
+    get:
+      tags:
+        - Prices
+      operationId: getPrice
+      summary: Get the applicable price
+      parameters:
+        - name: applicationDate
+          in: query
+          required: true
+          description: ISO-8601 local date-time without time zone.
+          schema:
+            type: string
+            format: date-time
+          example: '2020-06-14T10:00:00'
+        - name: productId
+          in: query
+          required: true
+          schema:
+            type: string
+          example: '35455'
+        - name: brandId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+          example: 1
+      responses:
+        '200':
+          description: Applicable price.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceResponse'
+        '400':
+          description: Missing or invalid parameter.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '404':
+          description: No applicable price.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          description: Unexpected error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+components:
+  schemas:
+    PriceResponse:
+      type: object
+      required:
+        - productId
+        - brandId
+        - priceList
+        - startDate
+        - endDate
+        - price
+        - currency
+      properties:
+        productId:
+          type: string
+          example: '35455'
+        brandId:
+          type: integer
+          format: int64
+          example: 1
+        priceList:
+          type: integer
+          format: int32
+          example: 1
+        startDate:
+          type: string
+          format: date-time
+          example: '2020-06-14T00:00:00'
+        endDate:
+          type: string
+          format: date-time
+          example: '2020-12-31T23:59:59'
+        price:
+          type: number
+          example: 35.50
+        currency:
+          type: string
+          description: ISO 4217 currency code.
+          example: EUR
+    ProblemDetail:
+      type: object
+      description: RFC 7807 problem details.
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri

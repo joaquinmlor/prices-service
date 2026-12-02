@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: prices-service
+  web:
+    resources:
+      static-locations: classpath:/openapi/
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+
+springdoc:
+  swagger-ui:
+    url: /openapi.yml
